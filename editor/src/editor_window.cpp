@@ -441,12 +441,18 @@ void Window::ChooseGameDirectory() {
         QFileDialog::getExistingDirectory(this, tr("Choose the game install"), start);
     if (dir.isEmpty()) return;
     settings.setValue(kGameDirKey, dir);
+    AskGameBuild();
     StartHost(dir);
     RefreshStartScreen();
 }
 
 void Window::StartHost(const QString& game_dir) {
-    install_build_ = InstallBuild(game_dir);
+    if (QSettings().value(kGameBuildKey).toString().isEmpty()) {
+        statusBar()->showMessage(tr("Choose the game version under File > Choose game version "
+                                    "to see the stage"));
+        RefreshStatus();
+        return;
+    }
     if (const std::optional<QString> refused = HostRefusal(game_dir)) {
         StopHost();
         ReportProblem(*refused);

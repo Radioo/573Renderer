@@ -1,6 +1,5 @@
 #include "game_profile.h"
 
-#include <algorithm>
 #include <filesystem>
 #include <system_error>
 
@@ -236,12 +235,6 @@ const Profile* BySlug(const std::string& slug) {
         if (slug == p.slug) return &p;
     }
     return nullptr;
-}
-
-bool HoldsGameDll(const std::string& dir) {
-    return std::ranges::any_of(kProfiles, [&dir](const Profile& p) {
-        return p.game_dll != nullptr && GameDllPresent(dir, p.game_dll);
-    });
 }
 
 bool SlugHasQpro(const std::string& slug) {

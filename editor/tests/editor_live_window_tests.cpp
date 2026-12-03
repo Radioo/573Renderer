@@ -74,8 +74,10 @@ TEST_CASE("A stage drag previews through the host before it is committed") {
     if (game.isEmpty()) SKIP("R573_IIDX_DIR not set");
     const QString title = game + "/data/graphic/1/title.ifs";
     QSettings().setValue("game/directory", game);
+    QSettings().setValue("game/build", "iidx33");
     Editor::Window window;
     QSettings().remove("game/directory");
+    QSettings().remove("game/build");
     window.resize(1600, 900);
     window.show();
     Script opening({});
@@ -115,8 +117,10 @@ TEST_CASE("Hiding a depth in the view takes it out of the rendered frame until i
     REQUIRE(widest.has_value());
     if (!widest) return;
     QSettings().setValue("game/directory", game);
+    QSettings().setValue("game/build", "iidx33");
     Editor::Window window;
     QSettings().remove("game/directory");
+    QSettings().remove("game/build");
     window.resize(1600, 900);
     window.show();
     Script opening({});
@@ -158,8 +162,10 @@ TEST_CASE("Playback stays inside the work area") {
     const QString game = qEnvironmentVariable("R573_IIDX_DIR");
     if (game.isEmpty()) SKIP("R573_IIDX_DIR not set");
     QSettings().setValue("game/directory", game);
+    QSettings().setValue("game/build", "iidx33");
     Editor::Window window;
     QSettings().remove("game/directory");
+    QSettings().remove("game/build");
     window.resize(1600, 900);
     window.show();
     Script opening({});
@@ -200,8 +206,10 @@ TEST_CASE("A saved frame is the stage size, opaque, and leaves the viewport as i
     const QString game = qEnvironmentVariable("R573_IIDX_DIR");
     if (game.isEmpty()) SKIP("R573_IIDX_DIR not set");
     QSettings().setValue("game/directory", game);
+    QSettings().setValue("game/build", "iidx33");
     Editor::Window window;
     QSettings().remove("game/directory");
+    QSettings().remove("game/build");
     window.resize(1600, 900);
     window.show();
     Script opening({});
@@ -247,8 +255,10 @@ TEST_CASE("The work area saves as one PNG per frame, each as the frame saves on 
     const QString game = qEnvironmentVariable("R573_IIDX_DIR");
     if (game.isEmpty()) SKIP("R573_IIDX_DIR not set");
     QSettings().setValue("game/directory", game);
+    QSettings().setValue("game/build", "iidx33");
     Editor::Window window;
     QSettings().remove("game/directory");
+    QSettings().remove("game/build");
     window.resize(1600, 900);
     window.show();
     Script opening({});
@@ -326,10 +336,12 @@ TEST_CASE(
     REQUIRE(chosen.has_value());
     if (!chosen) return;
     QSettings().setValue("game/directory", game);
+    QSettings().setValue("game/build", "iidx33");
     QSettings().remove("stage/path");
     QSettings().remove("clip/in_context");
     Editor::Window window;
     QSettings().remove("game/directory");
+    QSettings().remove("game/build");
     window.resize(1600, 900);
     window.show();
     Script opening({});
@@ -392,8 +404,10 @@ TEST_CASE("Trimming the title to a work area reloads the host on the kept frames
     const QString game = qEnvironmentVariable("R573_IIDX_DIR");
     if (game.isEmpty()) SKIP("R573_IIDX_DIR not set");
     QSettings().setValue("game/directory", game);
+    QSettings().setValue("game/build", "iidx33");
     Editor::Window window;
     QSettings().remove("game/directory");
+    QSettings().remove("game/build");
     window.resize(1600, 900);
     window.show();
     Script opening({});
@@ -429,10 +443,12 @@ TEST_CASE("Starting with onion skin on and no file open says nothing about seeki
     const QString game = qEnvironmentVariable("R573_IIDX_DIR");
     if (game.isEmpty()) SKIP("R573_IIDX_DIR not set");
     QSettings().setValue("game/directory", game);
+    QSettings().setValue("game/build", "iidx33");
     QSettings().setValue("stage/onion", true);
     Script booting({});
     Editor::Window window;
     QSettings().remove("game/directory");
+    QSettings().remove("game/build");
     QSettings().remove("stage/onion");
     window.resize(1600, 900);
     window.show();
@@ -444,9 +460,11 @@ TEST_CASE("Onion skin shows the neighbouring frames and leaves the host on the p
     const QString game = qEnvironmentVariable("R573_IIDX_DIR");
     if (game.isEmpty()) SKIP("R573_IIDX_DIR not set");
     QSettings().setValue("game/directory", game);
+    QSettings().setValue("game/build", "iidx33");
     QSettings().remove("stage/onion");
     Editor::Window window;
     QSettings().remove("game/directory");
+    QSettings().remove("game/build");
     window.resize(1600, 900);
     window.show();
     Script opening({});
@@ -489,8 +507,10 @@ TEST_CASE("Double-clicking a sprite on the stage opens it") {
     if (game.isEmpty()) SKIP("R573_IIDX_DIR not set");
     const QString title = game + "/data/graphic/1/title.ifs";
     QSettings().setValue("game/directory", game);
+    QSettings().setValue("game/build", "iidx33");
     Editor::Window window;
     QSettings().remove("game/directory");
+    QSettings().remove("game/build");
     window.resize(1600, 900);
     window.show();
     Script opening({});
@@ -522,8 +542,10 @@ TEST_CASE("A motion sketch plays the animation while the drag is held and keys w
     if (game.isEmpty()) SKIP("R573_IIDX_DIR not set");
     const QString title = game + "/data/graphic/1/title.ifs";
     QSettings().setValue("game/directory", game);
+    QSettings().setValue("game/build", "iidx33");
     Editor::Window window;
     QSettings().remove("game/directory");
+    QSettings().remove("game/build");
     window.resize(1600, 900);
     window.show();
     Script opening({});
@@ -621,8 +643,10 @@ TEST_CASE("The graph's playhead keeps up while the animation plays") {
     if (game.isEmpty()) SKIP("R573_IIDX_DIR not set");
     const QString title = game + "/data/graphic/1/title.ifs";
     QSettings().setValue("game/directory", game);
+    QSettings().setValue("game/build", "iidx33");
     Editor::Window window;
     QSettings().remove("game/directory");
+    QSettings().remove("game/build");
     window.resize(1600, 900);
     window.show();
     Script opening({});
@@ -686,8 +710,10 @@ TEST_CASE("An IIDX 34 install previews and saves a frame of its own title packag
     const QString game = qEnvironmentVariable("R573_IIDX34_DIR");
     if (game.isEmpty()) SKIP("R573_IIDX34_DIR not set");
     QSettings().setValue("game/directory", game);
+    QSettings().setValue("game/build", "iidx34");
     Editor::Window window;
     QSettings().remove("game/directory");
+    QSettings().remove("game/build");
     window.resize(1600, 900);
     window.show();
     Script opening({});
@@ -721,27 +747,4 @@ TEST_CASE("An IIDX 34 install previews and saves a frame of its own title packag
     }
     CHECK(drawn);
     CHECK(opening.Problems().isEmpty());
-}
-
-TEST_CASE("An IIDX 34 package opened on an IIDX 33 install is reported once as incompatible") {
-    const QString chosen = qEnvironmentVariable("R573_IIDX_DIR");
-    const QString zinrai = qEnvironmentVariable("R573_IIDX34_DIR");
-    if (chosen.isEmpty() || zinrai.isEmpty()) SKIP("R573_IIDX_DIR or R573_IIDX34_DIR not set");
-    QSettings().setValue("game/directory", chosen);
-    Editor::Window window;
-    window.resize(1600, 900);
-    window.show();
-    Script opening({});
-    window.OpenDocument(zinrai + "/data/graphic/0/title.ifs");
-    WaitForOpen(window);
-    REQUIRE(Settle([&window] { return !window.Loading(); }));
-    QApplication::processEvents();
-    const QString kept = QSettings().value("game/directory").toString();
-    QSettings().remove("game/directory");
-    INFO(opening.Problems().join("|").toStdString());
-    CHECK(QDir(kept) == QDir(chosen));
-    REQUIRE(opening.Problems().size() == 1);
-    CHECK(opening.Problems().front().contains("may not work on"));
-    CHECK(opening.Problems().front().contains("iidx34"));
-    CHECK(opening.Problems().front().contains("iidx33"));
 }

@@ -199,7 +199,8 @@ private:
     void ChooseGameDirectory();
     void StartHost(const QString& game_dir);
     void StopHost();
-    void WarnForeignPackage(const QString& path, const QString& install);
+    bool AskGameBuild();
+    void ChooseGameBuild();
     [[nodiscard]] std::optional<QString> HostRefusal(const QString& game_dir) const;
     void ChooseDocument();
     void CreateProject();
@@ -556,7 +557,6 @@ private:
     bool host_busy_ = false;
     bool closing_ = false;
     std::optional<PendingLoad> pending_load_;
-    std::string foreign_build_;
     std::optional<FrameExport> frames_;
     bool view_busy_ = false;
     bool view_again_ = false;
@@ -609,7 +609,6 @@ private:
     QLabel* zoom_status_ = nullptr;
     qint64 render_ms_ = 0;
     Host host_;
-    std::string install_build_;
     std::optional<Document::File> file_;
     Document::History history_;
     QString document_path_;

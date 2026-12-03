@@ -16,6 +16,7 @@
 #include "document/project_drift.h"
 #include "document/project_export.h"
 #include "document/script_source.h"
+#include "game_profile.h"
 
 #include <QDir>
 #include <QDialog>
@@ -33,6 +34,7 @@
 #include <QStackedWidget>
 #include <QTimer>
 #include <QStatusBar>
+#include <QStringList>
 #include <QString>
 
 #include <algorithm>
@@ -40,6 +42,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -47,32 +50,44 @@ namespace Editor {
 
 std::string Window::TargetBuild() const {
     if (project_ && !project_->build.empty()) return project_->build;
-    if (!install_build_.empty()) return install_build_;
-    return std::string(kBuildSlug);
+    return QSettings().value(kGameBuildKey).toString().toStdString();
 }
 
 std::optional<QString> Window::HostRefusal(const QString& game_dir) const {
-    if (!project_ || project_->build.empty() || install_build_.empty()) return std::nullopt;
-    if (install_build_ == project_->build) return std::nullopt;
-    return tr("The project targets %1, but the install at %2 is %3. Choose a %1 install to see "
-              "the stage.")
-        .arg(QString::fromStdString(project_->build), game_dir,
-             QString::fromStdString(install_build_));
+    const std::string chosen = QSettings().value(kGameBuildKey).toString().toStdString();
+    if (!project_ || project_->build.empty() || chosen.empty()) return std::nullopt;
+    if (chosen == project_->build) return std::nullopt;
+    return tr("The project is for %1, but the install at %2 is set to %3. Choose a %1 install, "
+              "or set this one's version under File > Choose game version.")
+        .arg(BuildName(project_->build), game_dir, BuildName(chosen));
 }
 
-void Window::WarnForeignPackage(const QString& path, const QString& install) {
-    foreign_build_.clear();
-    if (install.isEmpty() || (!project_ && install_build_.empty())) return;
-    const std::string theirs = InstallBuild(install);
-    const std::string ours = TargetBuild();
-    if (theirs.empty() || theirs == ours) return;
-    foreign_build_ = theirs;
-    const QString target = QString::fromStdString(ours);
-    ReportProblem(
-        tr("%1 comes from %2, an install of %3, but the editor targets %4. The package may not "
-           "work on %4: the preview might not load it, and anything you save has to load on %4. To "
-           "work on %3, choose its install under File > Choose game install.")
-            .arg(QFileInfo(path).fileName(), install, QString::fromStdString(theirs), target));
+bool Window::AskGameBuild() {
+    QSettings settings;
+    const QString chosen = settings.value(kGameBuildKey).toString();
+    QStringList names;
+    std::vector<QString> slugs;
+    int current = 0;
+    for (const GameProfile::Profile& profile : GameProfile::All()) {
+        if (std::string_view(profile.backend_id) != "afp_modern") continue;
+        if (chosen == profile.slug) current = static_cast<int>(names.size());
+        names.append(QString::fromUtf8(profile.name));
+        slugs.emplace_back(QString::fromUtf8(profile.slug));
+    }
+    bool accepted = false;
+    const QString picked =
+        QInputDialog::getItem(this, tr("Game version"), tr("Which game is this install?"), names,
+                              current, false, &accepted);
+    if (!accepted) return false;
+    settings.setValue(kGameBuildKey, slugs.at(static_cast<std::size_t>(names.indexOf(picked))));
+    return true;
+}
+
+void Window::ChooseGameBuild() {
+    if (!AskGameBuild()) return;
+    const QString install = QSettings().value(kGameDirKey).toString();
+    if (!install.isEmpty()) StartHost(install);
+    RefreshStartScreen();
 }
 
 void Window::StopHost() {

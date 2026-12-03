@@ -2,8 +2,6 @@
 
 #include "game_profile.h"
 
-#include <QDir>
-#include <QFileInfo>
 #include <QString>
 
 #include <cstdint>
@@ -27,18 +25,9 @@ bool WriteFileBytes(const QString& path, const std::vector<uint8_t>& bytes) {
     return out.good();
 }
 
-QString InstallHolding(const QString& file) {
-    QDir dir = QFileInfo(file).absoluteDir();
-    do {
-        if (GameProfile::HoldsGameDll(dir.absolutePath().toStdString())) return dir.absolutePath();
-    } while (dir.cdUp());
-    return {};
-}
-
-std::string InstallBuild(const QString& game_dir) {
-    if (game_dir.isEmpty()) return {};
-    const GameProfile::Profile* profile = GameProfile::AutoDetect(game_dir.toStdString());
-    return profile != nullptr ? std::string(profile->slug) : std::string();
+QString BuildName(const std::string& slug) {
+    const GameProfile::Profile* profile = GameProfile::BySlug(slug);
+    return profile != nullptr ? QString::fromUtf8(profile->name) : QString::fromStdString(slug);
 }
 
 }

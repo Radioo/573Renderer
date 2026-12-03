@@ -652,7 +652,10 @@ inline constexpr int kFrameRoom = 600;
 inline constexpr int kTimelineRoom = 200;
 
 struct WithoutHost {
-    WithoutHost() { QSettings().remove("game/directory"); }
+    WithoutHost() {
+        QSettings().remove("game/directory");
+        QSettings().remove("game/build");
+    }
 };
 
 struct Opened : WithoutHost {

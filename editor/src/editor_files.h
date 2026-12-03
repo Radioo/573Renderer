@@ -20,15 +20,13 @@ inline constexpr const char* kRulersKey = "stage/rulers";
 inline constexpr const char* kPathKey = "stage/path";
 inline constexpr const char* kRecentKey = "recent/files";
 inline constexpr const char* kRecentCountsKey = "recent/animations";
-inline constexpr const char* kBuildSlug = "iidx33";
+inline constexpr const char* kGameBuildKey = "game/build";
 inline constexpr int kNoticeMs = 5000;
 inline constexpr int kProblemMs = 15000;
 
 [[nodiscard]] std::vector<uint8_t> ReadFileBytes(const QString& path);
 
-[[nodiscard]] std::string InstallBuild(const QString& game_dir);
-
-[[nodiscard]] QString InstallHolding(const QString& file);
+[[nodiscard]] QString BuildName(const std::string& slug);
 
 bool WriteFileBytes(const QString& path, const std::vector<uint8_t>& bytes);
 

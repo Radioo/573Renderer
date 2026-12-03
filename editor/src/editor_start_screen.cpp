@@ -197,6 +197,12 @@ StartScreen::StartScreen(Commands& commands, QWidget* parent)
     connect(change, &QPushButton::clicked, this,
             [this] { commands_.Run(QStringLiteral("file.game_install")); });
     actions->addWidget(change);
+    auto* version = new QPushButton(tr("Change version"));
+    version->setObjectName("start_change_build");
+    version->setFixedHeight(Theme::kControlHeight);
+    connect(version, &QPushButton::clicked, this,
+            [this] { commands_.Run(QStringLiteral("file.game_build")); });
+    actions->addWidget(version);
     actions->addStretch();
     inside->addLayout(actions);
     auto* rule = new QFrame;
@@ -304,8 +310,12 @@ void StartScreen::ShowHost(const HostCard& host) {
                                    : tr("Preview host not running"));
     running_->setStyleSheet(
         QString("color: %1; background: transparent;").arg(Theme::kText.name()));
-    build_->setText(known ? tr("Target build: %1. Saved files must load on it.").arg(host.build)
-                          : tr("Choose an install to see the stage."));
+    if (!known)
+        build_->setText(tr("Choose an install to see the stage."));
+    else if (host.build.isEmpty())
+        build_->setText(tr("Choose the game version of this install to see the stage."));
+    else
+        build_->setText(tr("Game version: %1. Saved files must load on it.").arg(host.build));
     build_->setStyleSheet(
         QString("color: %1; background: transparent; font-size: 11px;").arg(Theme::kFaint.name()));
 }

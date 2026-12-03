@@ -75,6 +75,8 @@ int main(int argc, char** argv) {
     const QString file = Taken("--ifs", arguments, QString());
     const QString game = Taken("--game", arguments, QString());
     if (!game.isEmpty()) QSettings().setValue("game/directory", game);
+    const QString build = Taken("--build", arguments, QString());
+    if (!build.isEmpty()) QSettings().setValue("game/build", build);
     QDir().mkpath(out);
 
     Editor::Window window;

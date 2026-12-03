@@ -92,7 +92,7 @@ void Window::RefreshStartScreen() {
     }
     start_->ShowRecent(recent);
     start_->ShowHost(HostCard{.install = settings.value(kGameDirKey).toString(),
-                              .build = QString::fromStdString(TargetBuild()),
+                              .build = BuildName(TargetBuild()),
                               .running = host_.Running()});
 }
 

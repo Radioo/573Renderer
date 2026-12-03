@@ -119,6 +119,9 @@ void Window::AddFileMenu() {
     file->addAction(commands_->Add({.id = "file.game_install",
                                     .text = tr("Choose &game install..."),
                                     .run = [this] { ChooseGameDirectory(); }}));
+    file->addAction(commands_->Add({.id = "file.game_build",
+                                    .text = tr("Choose game &version..."),
+                                    .run = [this] { ChooseGameBuild(); }}));
     file->addSeparator();
     file->addAction(
         commands_->Add({.id = "file.quit", .text = tr("&Quit"), .run = [this] { close(); }}));

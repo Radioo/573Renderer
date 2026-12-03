@@ -481,24 +481,37 @@ TEST_CASE("A stored layout whose splitters are all zero is not put back") {
     CHECK(Editor::LayoutSized(qCompress(sized, 9)));
 }
 
-TEST_CASE("The target build follows the game the chosen install is named for") {
+TEST_CASE("The start card asks for the game version until one is chosen, whatever the install is "
+          "called") {
+    WithoutHost without_host;
     QTemporaryDir root;
-    const QString install = root.filePath("IIDX 34 - ZINRAI");
-    REQUIRE(QDir().mkpath(install));
+    const QString install = root.filePath("LDJ-010-2026091600/contents");
+    REQUIRE(QDir().mkpath(install + "/modules"));
+    REQUIRE(Editor::WriteFileBytes(install + "/modules/bm2dx.dll", {0}));
     QSettings().setValue("game/directory", install);
     Script booting({});
     Editor::Window window;
-    QSettings().remove("game/directory");
     auto* build = window.findChild<QLabel*>("start_build");
     REQUIRE(build != nullptr);
-    CHECK(build->text().contains("iidx34"));
-    CHECK_FALSE(build->text().contains("iidx33"));
+    CHECK(build->text().contains("Choose the game version"));
+    CHECK_FALSE(build->text().contains("iidx18"));
+    CHECK_FALSE(build->text().contains("IIDX 18"));
+
+    Script choosing({AnswerMatching("IIDX 34")});
+    CommandsOf(window).Run("file.game_build");
+    REQUIRE(Settle([&choosing] { return choosing.Finished(); }));
+    QApplication::processEvents();
+    const QString chosen = QSettings().value("game/build").toString();
+    QSettings().remove("game/directory");
+    QSettings().remove("game/build");
+    CHECK(chosen == "iidx34");
+    CHECK(build->text().contains("IIDX 34+"));
 }
 
 TEST_CASE("A project made for another build refuses to boot the preview on this install") {
     WithoutHost without_host;
     QTemporaryDir root;
-    const QString install = root.filePath("IIDX 34 - ZINRAI");
+    const QString install = root.filePath("LDJ-010-2026091600/contents");
     REQUIRE(QDir().mkpath(install));
     const QString ifs = WritePackage(root);
     const QString folder = root.filePath("sample project");
@@ -527,45 +540,13 @@ TEST_CASE("A project made for another build refuses to boot the preview on this 
         REQUIRE(adopted);
     }
 
-    Script choosing({PickFile(install)});
+    Script choosing({PickFile(install), AnswerMatching("IIDX 34")});
     CommandsOf(window).Run("file.game_install");
     REQUIRE(Settle([&choosing] { return !choosing.Problems().isEmpty(); }));
     QSettings().remove("game/directory");
+    QSettings().remove("game/build");
     INFO(choosing.Problems().join("|").toStdString());
     REQUIRE(choosing.Problems().size() == 1);
-    CHECK(choosing.Problems().front().contains("iidx33"));
-    CHECK(choosing.Problems().front().contains("iidx34"));
-}
-
-TEST_CASE(
-    "A package from another build's install says it might be incompatible and keeps the install") {
-    QTemporaryDir root;
-    const QString chosen = root.filePath("IIDX 33 - Sparkle Shower");
-    const QString zinrai = root.filePath("IIDX 34 - ZINRAI");
-    REQUIRE(QDir().mkpath(chosen + "/modules"));
-    REQUIRE(QDir().mkpath(zinrai + "/modules"));
-    REQUIRE(QDir().mkpath(zinrai + "/data/graphic/0"));
-    REQUIRE(Editor::WriteFileBytes(chosen + "/modules/bm2dx.dll", {0}));
-    REQUIRE(Editor::WriteFileBytes(zinrai + "/modules/bm2dx.dll", {0}));
-    const auto package = Ifs::Write(SamplePackage::SampleArchive());
-    REQUIRE(package.has_value());
-    const QString ifs = zinrai + "/data/graphic/0/title.ifs";
-    REQUIRE(Editor::WriteFileBytes(ifs, *package));
-
-    QSettings().setValue("game/directory", chosen);
-    Script opening({});
-    Editor::Window window;
-    window.OpenDocument(ifs);
-    WaitForOpen(window);
-    REQUIRE(
-        Settle([&opening] { return opening.Problems().filter("may not work on").size() == 1; }));
-    const QString kept = QSettings().value("game/directory").toString();
-    QSettings().remove("game/directory");
-    CHECK(QDir(kept) == QDir(chosen));
-    const QString warned = opening.Problems().filter("may not work on").front();
-    CHECK(warned.contains("iidx34"));
-    CHECK(warned.contains("iidx33"));
-    auto* build = window.findChild<QLabel*>("start_build");
-    REQUIRE(build != nullptr);
-    CHECK(build->text().contains("iidx33"));
+    CHECK(choosing.Problems().front().contains("IIDX 27-33"));
+    CHECK(choosing.Problems().front().contains("IIDX 34+"));
 }
